@@ -32,11 +32,9 @@ class HFBucketStorage:
 
     def upload_and_verify(self, local_path: Path, remote_path: str, delete_local: bool = False) -> None:
         """Upload a local file to the HF bucket, verify it exists, and optionally delete local."""
-        self._api.upload_file(
-            path_or_fileobj=str(local_path),
-            path_in_repo=remote_path,
-            repo_id=self.bucket_id,
-            repo_type="bucket",
+        self._api.batch_bucket_files(
+            bucket_id=self.bucket_id,
+            add=[(str(local_path), remote_path)],
         )
         if delete_local:
             local_path.unlink(missing_ok=True)

@@ -46,7 +46,7 @@ class DhanHistoricalClient:
         max_retries: int = 4,
         transport: httpx.BaseTransport | None = None,
     ) -> None:
-        token = access_token or os.environ.get("DHAN_ACCESS_TOKEN", "")
+        token = access_token or os.environ.get("DHAN_ACCESS_TOKEN_V3") or os.environ.get("DHAN_ACCESS_TOKEN_V2") or os.environ.get("DHAN_ACCESS_TOKEN", "")
         if not token:
             raise ValueError("DHAN_ACCESS_TOKEN must be provided via env or argument.")
         self._headers = {

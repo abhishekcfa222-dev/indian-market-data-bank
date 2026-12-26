@@ -51,7 +51,7 @@ class MarketDataBank:
 
         where_sql = f"WHERE {' AND '.join(where_clauses)}" if where_clauses else ""
         query = f"SELECT {col_sql} FROM read_parquet('{uri}') {where_sql} ORDER BY timestamp"
-        df = self._con.execute(query, params).pl()
+        df = pl.from_arrow(self._con.execute(query, params).to_arrow_table())
 
         if timeframe in SUPPORTED_RESAMPLE_TIMEFRAMES:
             return resample_ohlcv(df, timeframe)
