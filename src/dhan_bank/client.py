@@ -46,7 +46,7 @@ class DhanHistoricalClient:
         max_retries: int = 4,
         transport: httpx.BaseTransport | None = None,
     ) -> None:
-        token = access_token or os.environ.get("DHAN_ACCESS_TOKEN_V3") or os.environ.get("DHAN_ACCESS_TOKEN_V2") or os.environ.get("DHAN_ACCESS_TOKEN", "")
+        token = access_token or os.environ.get("DHAN_ACCESS_TOKEN_V4") or os.environ.get("DHAN_ACCESS_TOKEN_V3") or os.environ.get("DHAN_ACCESS_TOKEN_V2") or os.environ.get("DHAN_ACCESS_TOKEN", "")
         if not token:
             raise ValueError("DHAN_ACCESS_TOKEN must be provided via env or argument.")
         self._headers = {
@@ -105,13 +105,13 @@ class DhanHistoricalClient:
         return pl.DataFrame(
             {
                 "symbol": [symbol] * len(timestamps),
-                "timestamp": pl.from_epoch(pl.Series(timestamps, dtype=pl.Int64), time_unit="s").dt.replace_time_zone("UTC").dt.cast_time_unit("us"),
+                "timestamp": pl.from_epoch(pl.Series(timestamps, dtype=pl.Float64).cast(pl.Int64), time_unit="s").dt.replace_time_zone("UTC").dt.cast_time_unit("us"),
                 "open": pl.Series(data["open"], dtype=pl.Float64),
                 "high": pl.Series(data["high"], dtype=pl.Float64),
                 "low": pl.Series(data["low"], dtype=pl.Float64),
                 "close": pl.Series(data["close"], dtype=pl.Float64),
-                "volume": pl.Series(data["volume"], dtype=pl.Int64),
-                "open_interest": pl.Series(oi, dtype=pl.Int64),
+                "volume": pl.Series(data["volume"], dtype=pl.Float64).cast(pl.Int64),
+                "open_interest": pl.Series(oi, dtype=pl.Float64).cast(pl.Int64),
             }
         )
 
